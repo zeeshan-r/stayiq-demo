@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StayIQ — Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0f14; --surface:#13161d; --surface2:#181c25;
+  --border:#1f2435; --border2:#2a3048;
+  --accent:#00d68f; --accent2:#4d9fff; --accent3:#ff5f5f; --accent4:#f5c542;
+  --text:#dde1ed; --text2:#6b7694; --text3:#3a4260;
+  --r:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;font-size:13px;line-height:1.5;}
+
+/* ── LOGIN ── */
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);position:relative;overflow:hidden;}
+#loginScreen::before{content:'';position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:40px 40px;opacity:0.3;}
+#loginScreen::after{content:'';position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(0,214,143,0.06) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.login-box{position:relative;z-index:1;width:380px;animation:fadeUp .4s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.login-logo{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:700;letter-spacing:-.3px;margin-bottom:24px;justify-content:center;}
+.login-logo-icon{width:30px;height:30px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.login-card{background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:24px;box-shadow:0 20px 48px rgba(0,0,0,.5);}
+.login-title{font-size:16px;font-weight:700;margin-bottom:3px;}
+.login-subtitle{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text2);margin-bottom:20px;}
+.field-label{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;}
+.field-input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:8px 12px;font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--text);outline:none;transition:border-color .2s;margin-bottom:12px;}
+.field-input:focus{border-color:var(--accent);}
+.quick-label{font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:8px;}
+.quick-users{display:flex;flex-direction:column;gap:6px;margin-bottom:18px;}
+.quick-user{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s;}
+.quick-user:hover{border-color:var(--border2);background:#1c2130;}
+.quick-user.selected{border-color:var(--accent);background:rgba(0,214,143,.04);}
+.quick-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;}
+.quick-info{flex:1;}
+.quick-name{font-size:12px;font-weight:600;color:var(--text);margin-bottom:1px;}
+.quick-meta{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text3);}
+.saved-badge{font-size:9px;font-family:'JetBrains Mono',monospace;background:rgba(77,159,255,.1);color:var(--accent2);border:1px solid rgba(77,159,255,.2);padding:1px 6px;border-radius:3px;margin-left:auto;margin-right:6px;}
+.quick-check{font-size:11px;color:var(--accent);opacity:0;transition:opacity .15s;}
+.quick-user.selected .quick-check{opacity:1;}
+.login-btn{width:100%;padding:10px;background:var(--accent);color:#0d0f14;border:none;border-radius:6px;font-size:13px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;}
+.login-btn:hover{background:#00f0a0;box-shadow:0 0 20px rgba(0,214,143,.25);}
+.login-btn:active{transform:scale(.99);}
+
+/* ── DASHBOARD ── */
+#dashboard{display:none;}
+.navbar{display:flex;align-items:center;padding:0 20px;height:48px;background:var(--surface);border-bottom:1px solid var(--border);gap:28px;position:sticky;top:0;z-index:100;}
+.logo{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;letter-spacing:-.3px;color:var(--text);flex-shrink:0;}
+.logo-icon{width:24px;height:24px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;}
+.nav-links{display:flex;gap:2px;flex:1;}
+.nav-link{padding:5px 11px;font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;border-radius:5px;transition:all .15s;}
+.nav-link:hover{color:var(--text);background:var(--border);}
+.nav-link.active{color:var(--accent);background:rgba(0,214,143,.08);}
+.nav-right{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.user-chip{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 5px;background:var(--surface2);border:1px solid var(--border2);border-radius:16px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text2);}
+.user-chip-avatar{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;}
+.logout-btn{padding:4px 10px;background:transparent;border:1px solid var(--border2);border-radius:5px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text3);cursor:pointer;transition:all .15s;}
+.logout-btn:hover{border-color:var(--accent3);color:var(--accent3);}
+.layout{display:flex;min-height:calc(100vh - 48px);}
+.sidebar{width:180px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);padding:16px 10px;display:flex;flex-direction:column;gap:2px;}
+.sidebar-label{font-size:9px;font-weight:500;color:var(--text3);letter-spacing:1.2px;text-transform:uppercase;padding:0 10px;margin:12px 0 6px;font-family:'JetBrains Mono',monospace;}
+.sidebar-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .12s;}
+.sidebar-item:hover{background:var(--surface2);color:var(--text);}
+.sidebar-item.active{background:rgba(0,214,143,.07);color:var(--accent);border:1px solid rgba(0,214,143,.12);}
+.sidebar-icon{font-size:13px;width:16px;text-align:center;opacity:.7;}
+.main{flex:1;padding:20px 24px;overflow-y:auto;}
+@keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.page{display:none;animation:pageIn .25s ease;}
+.page.active{display:block;}
+
+/* ── PAGE HEADER ── */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.page-title{font-size:18px;font-weight:700;letter-spacing:-.3px;}
+.page-subtitle{font-size:11px;color:var(--text2);margin-top:2px;font-family:'JetBrains Mono',monospace;}
+
+/* ── DATE FILTER ── */
+.date-filter{display:flex;gap:2px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:3px;}
+.date-btn{padding:4px 10px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text2);border-radius:4px;cursor:pointer;transition:all .12s;}
+.date-btn:hover{color:var(--text);}
+.date-btn.active{background:var(--border2);color:var(--text);}
+
+/* ── KPI CARDS ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;position:relative;overflow:hidden;transition:border-color .2s,transform .15s;cursor:default;}
+.kpi-card:hover{border-color:var(--border2);transform:translateY(-1px);}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.kpi-card.green::before{background:linear-gradient(90deg,var(--accent),transparent);}
+.kpi-card.blue::before{background:linear-gradient(90deg,var(--accent2),transparent);}
+.kpi-card.red::before{background:linear-gradient(90deg,var(--accent3),transparent);}
+.kpi-card.yellow::before{background:linear-gradient(90deg,var(--accent4),transparent);}
+.kpi-label{font-size:10px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;font-family:'JetBrains Mono',monospace;margin-bottom:6px;}
+.kpi-value{font-size:22px;font-weight:700;letter-spacing:-.5px;line-height:1;margin-bottom:8px;transition:all .3s ease;}
+.kpi-delta{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-family:'JetBrains Mono',monospace;padding:2px 7px;border-radius:12px;}
+.kpi-delta.up{background:rgba(0,214,143,.1);color:var(--accent);}
+.kpi-delta.down{background:rgba(255,95,95,.1);color:var(--accent3);}
+
+/* ── CHART CARDS ── */
+.charts-row{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:12px;}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;}
+.chart-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.chart-title{font-size:13px;font-weight:600;color:var(--text);}
+.chart-subtitle{font-size:10px;color:var(--text2);margin-top:2px;font-family:'JetBrains Mono',monospace;}
+.chart-badge{font-size:9px;font-family:'JetBrains Mono',monospace;padding:2px 7px;border-radius:3px;background:var(--surface2);color:var(--text3);border:1px solid var(--border);}
+svg{overflow:visible;}
+.axis-label{fill:#3a4260;font-family:'JetBrains Mono',monospace;font-size:9px;}
+.grid-line{stroke:#1f2435;stroke-width:1;}
+
+/* ── TABLE ── */
+.bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead th{text-align:left;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;padding:0 10px 10px;border-bottom:1px solid var(--border);}
+tbody tr{border-bottom:1px solid var(--border);transition:background .12s;cursor:pointer;}
+tbody tr:hover{background:var(--surface2);}
+tbody tr:last-child{border-bottom:none;}
+tbody td{padding:9px 10px;color:var(--text2);}
+tbody td:first-child{color:var(--text);font-weight:600;}
+.status-pill{display:inline-block;padding:2px 7px;border-radius:10px;font-size:9px;font-family:'JetBrains Mono',monospace;}
+.status-top{background:rgba(0,229,160,.1);color:var(--accent);}
+.status-high{background:rgba(0,153,255,.1);color:var(--accent2);}
+.status-mid{background:rgba(255,209,102,.1);color:var(--accent4);}
+.status-low{background:rgba(255,107,107,.1);color:var(--accent3);}
+.bar-inline{display:flex;align-items:center;gap:8px;}
+.bar-track{flex:1;height:4px;background:var(--border2);border-radius:2px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .6s ease;}
+
+/* ── HEATMAP ── */
+.heatmap-grid{display:grid;grid-template-columns:30px repeat(12,1fr);gap:2px;margin-top:6px;}
+.hm-label{font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--text3);display:flex;align-items:center;justify-content:flex-end;padding-right:3px;}
+.hm-cell{aspect-ratio:1;border-radius:2px;cursor:pointer;transition:transform .12s,box-shadow .12s;}
+.hm-cell:hover{transform:scale(1.3);box-shadow:0 0 6px rgba(0,214,143,.35);}
+.hm-month-labels{display:grid;grid-template-columns:30px repeat(12,1fr);gap:2px;margin-bottom:3px;}
+.hm-month{font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--text3);text-align:center;}
+.legend{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text2);}
+.legend-dot{width:7px;height:7px;border-radius:2px;}
+
+/* ── TOOLTIP ── */
+.tooltip{position:fixed;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:6px 10px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text);pointer-events:none;opacity:0;transition:opacity .12s;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.4);white-space:nowrap;}
+.tooltip.show{opacity:1;}
+
+/* ── DRILL PANEL ── */
+.drill-panel{position:fixed;right:0;top:48px;bottom:0;width:340px;background:var(--surface);border-left:1px solid var(--border2);padding:20px;overflow-y:auto;z-index:200;transform:translateX(100%);transition:transform .25s ease;box-shadow:-6px 0 28px rgba(0,0,0,.4);}
+.drill-panel.open{transform:translateX(0);}
+.drill-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;}
+.drill-title{font-size:15px;font-weight:700;letter-spacing:-.2px;}
+.drill-subtitle{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text2);margin-top:3px;}
+.drill-close{width:26px;height:26px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:13px;flex-shrink:0;transition:all .12s;}
+.drill-close:hover{border-color:var(--accent3);color:var(--accent3);}
+.drill-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;}
+.drill-kpi{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:11px;}
+.drill-kpi-label{font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;}
+.drill-kpi-value{font-size:17px;font-weight:700;letter-spacing:-.3px;}
+.drill-section-title{font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;}
+.drill-month-bar{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.drill-month-label{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text2);width:24px;flex-shrink:0;}
+.drill-bar-track{flex:1;height:5px;background:var(--border2);border-radius:3px;overflow:hidden;}
+.drill-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .5s ease;}
+.drill-bar-val{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text2);width:36px;text-align:right;flex-shrink:0;}
+
+/* ── REVENUE PAGE ── */
+.filter-bar{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;}
+.filter-chip{padding:5px 12px;background:var(--surface);border:1px solid var(--border);border-radius:16px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text2);cursor:pointer;transition:all .12s;}
+.filter-chip:hover{border-color:var(--border2);color:var(--text);}
+.filter-chip.active{background:rgba(0,214,143,.07);border-color:var(--accent);color:var(--accent);}
+.full-chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px;}
+.source-bars{display:flex;flex-direction:column;gap:10px;margin-top:6px;}
+.source-row{display:flex;align-items:center;gap:10px;}
+.source-name{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text2);width:90px;flex-shrink:0;}
+.source-track{flex:1;height:6px;background:var(--border2);border-radius:3px;overflow:hidden;cursor:pointer;}
+.source-fill{height:100%;border-radius:3px;transition:width .5s ease;}
+.source-val{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text2);width:48px;text-align:right;}
+
+/* ── BOOKINGS PAGE ── */
+.bookings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.booking-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:13px;cursor:pointer;transition:all .15s;}
+.booking-card:hover{border-color:var(--border2);transform:translateY(-1px);}
+.booking-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.booking-id{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text3);}
+.booking-status{font-size:9px;font-family:'JetBrains Mono',monospace;padding:2px 7px;border-radius:10px;}
+.b-confirmed{background:rgba(0,214,143,.1);color:var(--accent);}
+.b-cancelled{background:rgba(255,95,95,.1);color:var(--accent3);}
+.b-noshow{background:rgba(245,197,66,.1);color:var(--accent4);}
+.booking-hotel{font-size:12px;font-weight:600;margin-bottom:3px;}
+.booking-meta{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text2);}
+.booking-footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.booking-rev{font-size:14px;font-weight:700;color:var(--accent);}
+.booking-nights{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text3);}
+.search-bar{display:flex;gap:8px;margin-bottom:14px;}
+.search-input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:7px 12px;font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--text);outline:none;transition:border-color .2s;}
+.search-input:focus{border-color:var(--accent);}
+.search-input::placeholder{color:var(--text3);}
+
+/* ── OVERLAY ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:199;opacity:0;pointer-events:none;transition:opacity .25s;}
+.overlay.show{opacity:1;pointer-events:all;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:8px 16px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text);box-shadow:0 6px 24px rgba(0,0,0,.4);z-index:9999;transition:transform .25s ease;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-right:7px;box-shadow:0 0 5px var(--accent);}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-icon">🏨</div>StayIQ
+    </div>
+    <div class="login-card">
+      <div class="login-title">Welcome back</div>
+      <div class="login-subtitle">Sign in to your analytics dashboard</div>
+      <div class="field-label">Email</div>
+      <input class="field-input" id="emailInput" type="email" placeholder="you@company.com"/>
+      <div class="field-label">Password</div>
+      <input class="field-input" id="passInput" type="password" placeholder="••••••••"/>
+      <div class="quick-label" style="margin-bottom:10px">Saved accounts</div>
+      <div class="quick-users">
+        <div class="quick-user" id="qu-0" onclick="selectUser(0)">
+          <div class="quick-avatar" style="background:rgba(0,229,160,.12);color:var(--accent)">SR</div>
+          <div class="quick-info"><div class="quick-name">Sarah Rahman</div><div class="quick-meta">sarah@meridianhotels.com</div></div>
+          <span class="saved-badge">saved</span><div class="quick-check">✓</div>
+        </div>
+        <div class="quick-user" id="qu-1" onclick="selectUser(1)">
+          <div class="quick-avatar" style="background:rgba(0,153,255,.12);color:var(--accent2)">JK</div>
+          <div class="quick-info"><div class="quick-name">James Kowalski</div><div class="quick-meta">james@atlasresorts.com</div></div>
+          <span class="saved-badge">saved</span><div class="quick-check">✓</div>
+        </div>
+        <div class="quick-user" id="qu-2" onclick="selectUser(2)">
+          <div class="quick-avatar" style="background:rgba(255,209,102,.12);color:var(--accent4)">LB</div>
+          <div class="quick-info"><div class="quick-name">Lena Brandt</div><div class="quick-meta">lena@crestviewcollection.com</div></div>
+          <span class="saved-badge">saved</span><div class="quick-check">✓</div>
+        </div>
+      </div>
+      <button class="login-btn" id="loginBtn" onclick="doLogin()">Sign in</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DASHBOARD ═══ -->
+<div id="dashboard">
+  <nav class="navbar">
+    <div class="logo"><div class="logo-icon">🏨</div>StayIQ</div>
+    <div class="nav-links">
+      <div class="nav-link active" onclick="showPage('overview',this)">Overview</div>
+      <div class="nav-link" onclick="showPage('revenue',this)">Revenue</div>
+      <div class="nav-link" onclick="showPage('bookings',this)">Bookings</div>
+      <div class="nav-link" onclick="showPage('properties',this)">Properties</div>
+    </div>
+    <div class="nav-right">
+      <div class="user-chip">
+        <div class="user-chip-avatar" id="navAvatar">SR</div>
+        <span id="navName">Sarah Rahman</span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Log out</button>
+    </div>
+  </nav>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-label">Analytics</div>
+      <div class="sidebar-item active" onclick="showPage('overview',this)"><span class="sidebar-icon">◈</span>Overview</div>
+      <div class="sidebar-item" onclick="showPage('revenue',this)"><span class="sidebar-icon">◉</span>Revenue</div>
+      <div class="sidebar-item" onclick="showPage('bookings',this)"><span class="sidebar-icon">▦</span>Bookings</div>
+      <div class="sidebar-item" onclick="showPage('properties',this)"><span class="sidebar-icon">◎</span>Properties</div>
+    </aside>
+    <main class="main">
+
+      <!-- ── OVERVIEW PAGE ── -->
+      <div class="page active" id="page-overview">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Analytics Overview</div>
+            <div class="page-subtitle" id="overviewSubtitle">Jan 2024 — Dec 2024</div>
+          </div>
+          <div class="date-filter" id="dateFilter">
+            <div class="date-btn" onclick="applyDateFilter('7D',this)">7D</div>
+            <div class="date-btn" onclick="applyDateFilter('30D',this)">30D</div>
+            <div class="date-btn" onclick="applyDateFilter('Q3',this)">Q3</div>
+            <div class="date-btn active" onclick="applyDateFilter('YTD',this)">YTD</div>
+            <div class="date-btn" onclick="applyDateFilter('ALL',this)">ALL</div>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card green"><div class="kpi-label">Total Revenue</div><div class="kpi-value" id="kRevenue">$2.84M</div><span class="kpi-delta up" id="kRevDelta">↑ 12.4% vs last year</span></div>
+          <div class="kpi-card blue"><div class="kpi-label">Total Bookings</div><div class="kpi-value" id="kBookings">18,492</div><span class="kpi-delta up">↑ 8.1% vs last year</span></div>
+          <div class="kpi-card red"><div class="kpi-label">Cancellation Rate</div><div class="kpi-value" id="kCancel">14.3%</div><span class="kpi-delta down">↑ 1.2pp vs last year</span></div>
+          <div class="kpi-card yellow"><div class="kpi-label">Avg Stay Value</div><div class="kpi-value" id="kAvg">$153</div><span class="kpi-delta up">↑ 3.9% vs last year</span></div>
+        </div>
+        <div class="charts-row">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div><div class="chart-title">Monthly Revenue Trend</div><div class="chart-subtitle">Hover over points for details</div></div>
+              <div class="chart-badge">LINE</div>
+            </div>
+            <svg id="lineChart" width="100%" height="200" viewBox="0 0 560 200">
+              <defs>
+                <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#00e5a0" stop-opacity="0.15"/>
+                  <stop offset="100%" stop-color="#00e5a0" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <line x1="40" y1="10" x2="40" y2="170" class="grid-line"/>
+              <line x1="40" y1="170" x2="555" y2="170" class="grid-line"/>
+              <line x1="40" y1="130" x2="555" y2="130" class="grid-line" stroke-dasharray="4,4"/>
+              <line x1="40" y1="90" x2="555" y2="90" class="grid-line" stroke-dasharray="4,4"/>
+              <line x1="40" y1="50" x2="555" y2="50" class="grid-line" stroke-dasharray="4,4"/>
+              <text x="32" y="173" class="axis-label" text-anchor="end">0</text>
+              <text x="32" y="133" class="axis-label" text-anchor="end">100k</text>
+              <text x="32" y="93" class="axis-label" text-anchor="end">200k</text>
+              <text x="32" y="53" class="axis-label" text-anchor="end">300k</text>
+              <polygon id="areaPath" points="40,138 86,130 132,118 178,105 224,112 270,95 316,82 362,88 408,72 454,65 500,58 546,62 546,170 40,170" fill="url(#areaGrad)" opacity="0.8"/>
+              <polyline id="line2023" points="40,145 86,140 132,135 178,128 224,132 270,125 316,118 362,122 408,115 454,110 500,105 546,108" stroke="#1e2230" stroke-width="2" fill="none"/>
+              <polyline id="linePath" points="40,138 86,130 132,118 178,105 224,112 270,95 316,82 362,88 408,72 454,65 500,58 546,62" stroke="var(--accent)" stroke-width="2.5" fill="none"/>
+              <g id="linePoints"></g>
+              <text x="40" y="188" class="axis-label" text-anchor="middle">Jan</text>
+              <text x="86" y="188" class="axis-label" text-anchor="middle">Feb</text>
+              <text x="132" y="188" class="axis-label" text-anchor="middle">Mar</text>
+              <text x="178" y="188" class="axis-label" text-anchor="middle">Apr</text>
+              <text x="224" y="188" class="axis-label" text-anchor="middle">May</text>
+              <text x="270" y="188" class="axis-label" text-anchor="middle">Jun</text>
+              <text x="316" y="188" class="axis-label" text-anchor="middle">Jul</text>
+              <text x="362" y="188" class="axis-label" text-anchor="middle">Aug</text>
+              <text x="408" y="188" class="axis-label" text-anchor="middle">Sep</text>
+              <text x="454" y="188" class="axis-label" text-anchor="middle">Oct</text>
+              <text x="500" y="188" class="axis-label" text-anchor="middle">Nov</text>
+              <text x="546" y="188" class="axis-label" text-anchor="middle">Dec</text>
+            </svg>
+            <div class="legend">
+              <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>2024</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#1e2230"></div>2023</div>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <div><div class="chart-title">Booking Source</div><div class="chart-subtitle">Click segment to filter</div></div>
+              <div class="chart-badge">DONUT</div>
+            </div>
+            <svg id="donutChart" width="100%" height="170" viewBox="0 0 260 170">
+              <circle cx="100" cy="85" r="49" fill="none" stroke="var(--accent)"  stroke-width="22" stroke-dasharray="116.7 189.3" stroke-dashoffset="0"      class="donut-segment" transform="rotate(-90 100 85)" style="cursor:pointer" onclick="filterBySource('Direct')" />
+              <circle cx="100" cy="85" r="49" fill="none" stroke="var(--accent2)" stroke-width="22" stroke-dasharray="85.7 220.3"  stroke-dashoffset="-116.7"  class="donut-segment" transform="rotate(-90 100 85)" style="cursor:pointer" onclick="filterBySource('Booking.com')"/>
+              <circle cx="100" cy="85" r="49" fill="none" stroke="var(--accent4)" stroke-width="22" stroke-dasharray="61.3 244.7"  stroke-dashoffset="-202.4"  class="donut-segment" transform="rotate(-90 100 85)" style="cursor:pointer" onclick="filterBySource('Expedia')"/>
+              <circle cx="100" cy="85" r="49" fill="none" stroke="var(--accent3)" stroke-width="22" stroke-dasharray="42.97 263.03" stroke-dashoffset="-263.7" class="donut-segment" transform="rotate(-90 100 85)" style="cursor:pointer" onclick="filterBySource('Airbnb')"/>
+              <text x="100" y="81" text-anchor="middle" fill="var(--text)" font-family="Syne" font-size="18" font-weight="800" id="donutCenter">38%</text>
+              <text x="100" y="96" text-anchor="middle" fill="var(--text2)" font-family="DM Mono" font-size="9" id="donutLabel">Direct</text>
+              <rect x="170" y="30" width="8" height="8" rx="2" fill="var(--accent)"/>
+              <text x="183" y="39" fill="#8892a4" font-family="DM Mono" font-size="10">Direct 38%</text>
+              <rect x="170" y="50" width="8" height="8" rx="2" fill="var(--accent2)"/>
+              <text x="183" y="59" fill="#8892a4" font-family="DM Mono" font-size="10">Booking 28%</text>
+              <rect x="170" y="70" width="8" height="8" rx="2" fill="var(--accent4)"/>
+              <text x="183" y="79" fill="#8892a4" font-family="DM Mono" font-size="10">Expedia 20%</text>
+              <rect x="170" y="90" width="8" height="8" rx="2" fill="var(--accent3)"/>
+              <text x="183" y="99" fill="#8892a4" font-family="DM Mono" font-size="10">Airbnb 14%</text>
+            </svg>
+          </div>
+        </div>
+        <div class="bottom-row">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div><div class="chart-title">Property Performance</div><div class="chart-subtitle" id="propSubtitle">Click a row to drill down</div></div>
+              <div class="chart-badge">TABLE</div>
+            </div>
+            <table><thead><tr><th>Property</th><th>Revenue</th><th>Share</th><th>Status</th></tr></thead>
+            <tbody id="propTable"></tbody></table>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <div><div class="chart-title">Booking Volume Heatmap</div><div class="chart-subtitle">Day of week × Month</div></div>
+              <div class="chart-badge">HEAT</div>
+            </div>
+            <div class="hm-month-labels">
+              <div></div>
+              <div class="hm-month">J</div><div class="hm-month">F</div><div class="hm-month">M</div>
+              <div class="hm-month">A</div><div class="hm-month">M</div><div class="hm-month">J</div>
+              <div class="hm-month">J</div><div class="hm-month">A</div><div class="hm-month">S</div>
+              <div class="hm-month">O</div><div class="hm-month">N</div><div class="hm-month">D</div>
+            </div>
+            <div class="heatmap-grid" id="heatmap"></div>
+            <div class="legend" style="margin-top:14px">
+              <div class="legend-item"><div class="legend-dot" style="background:#0d1117"></div>Low</div>
+              <div class="legend-item"><div class="legend-dot" style="background:rgba(0,229,160,.3)"></div>Mid</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>High</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── REVENUE PAGE ── -->
+      <div class="page" id="page-revenue">
+        <div class="page-header">
+          <div><div class="page-title">Revenue Analysis</div><div class="page-subtitle" id="revSubtitle">Filtered view</div></div>
+        </div>
+        <div class="filter-bar" id="sourceFilterBar">
+          <div class="filter-chip active" onclick="setSourceFilter('All',this)">All Sources</div>
+          <div class="filter-chip" onclick="setSourceFilter('Direct',this)">Direct</div>
+          <div class="filter-chip" onclick="setSourceFilter('Booking.com',this)">Booking.com</div>
+          <div class="filter-chip" onclick="setSourceFilter('Expedia',this)">Expedia</div>
+          <div class="filter-chip" onclick="setSourceFilter('Airbnb',this)">Airbnb</div>
+        </div>
+        <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="kpi-card green"><div class="kpi-label">Filtered Revenue</div><div class="kpi-value" id="rRevenue">$2.84M</div><span class="kpi-delta up">↑ 12.4%</span></div>
+          <div class="kpi-card blue"><div class="kpi-label">Bookings</div><div class="kpi-value" id="rBookings">18,492</div><span class="kpi-delta up">↑ 8.1%</span></div>
+          <div class="kpi-card yellow"><div class="kpi-label">Avg Value</div><div class="kpi-value" id="rAvg">$153</div><span class="kpi-delta up">↑ 3.9%</span></div>
+        </div>
+        <div class="full-chart-card">
+          <div class="chart-header">
+            <div><div class="chart-title">Revenue by Booking Source</div><div class="chart-subtitle">Click a bar to filter</div></div>
+          </div>
+          <div class="source-bars" id="sourceBars"></div>
+        </div>
+        <div class="full-chart-card">
+          <div class="chart-header">
+            <div><div class="chart-title">Monthly Breakdown</div><div class="chart-subtitle" id="revMonthSubtitle">All sources</div></div>
+          </div>
+          <svg width="100%" height="180" viewBox="0 0 560 180" id="revBarChart"></svg>
+        </div>
+      </div>
+
+      <!-- ── BOOKINGS PAGE ── -->
+      <div class="page" id="page-bookings">
+        <div class="page-header">
+          <div><div class="page-title">Recent Bookings</div><div class="page-subtitle" id="bookSubtitle">All properties</div></div>
+        </div>
+        <div class="search-bar">
+          <input class="search-input" id="bookingSearch" placeholder="Search by hotel, guest, booking ID…" oninput="filterBookings()"/>
+          <div class="filter-chip active" id="statusAll" onclick="setStatusFilter('all',this)" style="flex-shrink:0">All</div>
+          <div class="filter-chip" id="statusConf" onclick="setStatusFilter('Confirmed',this)" style="flex-shrink:0">Confirmed</div>
+          <div class="filter-chip" id="statusCanc" onclick="setStatusFilter('Cancelled',this)" style="flex-shrink:0">Cancelled</div>
+        </div>
+        <div class="bookings-grid" id="bookingsGrid"></div>
+      </div>
+
+      <!-- ── PROPERTIES PAGE ── -->
+      <div class="page" id="page-properties">
+        <div class="page-header">
+          <div><div class="page-title">Properties</div><div class="page-subtitle" id="propPageSubtitle">Your portfolio</div></div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card green"><div class="kpi-label">Total Properties</div><div class="kpi-value" id="pCount">5</div><span class="kpi-delta up">Active</span></div>
+          <div class="kpi-card blue"><div class="kpi-label">Top Performer</div><div class="kpi-value" id="pTop" style="font-size:16px;letter-spacing:-.3px">—</div></div>
+          <div class="kpi-card red"><div class="kpi-label">Avg Occupancy</div><div class="kpi-value" id="pOcc">67%</div><span class="kpi-delta up">↑ 4.2%</span></div>
+          <div class="kpi-card yellow"><div class="kpi-label">Total Rooms</div><div class="kpi-value" id="pRooms">842</div></div>
+        </div>
+        <div class="full-chart-card">
+          <div class="chart-header"><div><div class="chart-title">Property Comparison</div><div class="chart-subtitle">Click a property to see drill-down</div></div></div>
+          <table><thead><tr><th>Property</th><th>City</th><th>Revenue</th><th>Bookings</th><th>Occ. Rate</th><th>Trend</th></tr></thead>
+          <tbody id="propDetailTable"></tbody></table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ── DRILL PANEL ── -->
+<div class="overlay" id="overlay" onclick="closeDrill()"></div>
+<div class="drill-panel" id="drillPanel">
+  <div class="drill-header">
+    <div>
+      <div class="drill-title" id="drillTitle">Property Name</div>
+      <div class="drill-subtitle" id="drillSubtitle">Monthly breakdown</div>
+    </div>
+    <div class="drill-close" onclick="closeDrill()">✕</div>
+  </div>
+  <div class="drill-kpis">
+    <div class="drill-kpi"><div class="drill-kpi-label">Revenue</div><div class="drill-kpi-value" id="drillRev">—</div></div>
+    <div class="drill-kpi"><div class="drill-kpi-label">Bookings</div><div class="drill-kpi-value" id="drillBk">—</div></div>
+    <div class="drill-kpi"><div class="drill-kpi-label">Avg Value</div><div class="drill-kpi-value" id="drillAvg">—</div></div>
+    <div class="drill-kpi"><div class="drill-kpi-label">Cancel Rate</div><div class="drill-kpi-value" id="drillCr">—</div></div>
+  </div>
+  <div class="drill-section-title" style="margin-bottom:12px">Monthly Revenue</div>
+  <div id="drillMonthBars"></div>
+</div>
+
+<!-- ── TOOLTIP ── -->
+<div class="tooltip" id="tooltip"></div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"><span class="toast-dot"></span><span id="toastMsg">Filter applied</span></div>
+
+<script>
+// ══════════════════════════════
+// DATA
+// ══════════════════════════════
+const USERS = [
+  {
+    initials:'SR', name:'Sarah Rahman', email:'sarah@meridianhotels.com', pass:'meridian123',
+    color:'var(--accent)', colorHex:'#00e5a0', org:'Meridian Hotels Group',
+    kpi:{rev:'$2.84M',revRaw:2840000, bk:'18,492',bkRaw:18492, cr:'14.3%',av:'$153',avRaw:153},
+    sources:{Direct:38,Booking:28,Expedia:20,Airbnb:14},
+    months:[185,210,240,265,220,295,312,298,335,348,360,372],
+    properties:[
+      {name:'Meridian Grand Dubai',    city:'Dubai',    rev:'$748K',revRaw:748000,bk:4820,occ:'88%',pct:86,status:'Top',  rooms:180},
+      {name:'Meridian Plaza Istanbul', city:'Istanbul', rev:'$612K',revRaw:612000,bk:3940,occ:'81%',pct:71,status:'High', rooms:145},
+      {name:'Meridian Bay Lisbon',     city:'Lisbon',   rev:'$490K',revRaw:490000,bk:3210,occ:'74%',pct:57,status:'Mid',  rooms:120},
+      {name:'Meridian Suites Warsaw',  city:'Warsaw',   rev:'$334K',revRaw:334000,bk:2190,occ:'58%',pct:39,status:'Low',  rooms:95},
+      {name:'Meridian Coast Athens',   city:'Athens',   rev:'$291K',revRaw:291000,bk:1920,occ:'52%',pct:34,status:'Low',  rooms:110},
+    ],
+    bookings:[
+      {id:'BK-4821',hotel:'Meridian Grand Dubai',    guest:'Alex Turner',  nights:4,rev:'$620',status:'Confirmed'},
+      {id:'BK-4820',hotel:'Meridian Plaza Istanbul', guest:'Priya Mehta',  nights:2,rev:'$310',status:'Confirmed'},
+      {id:'BK-4819',hotel:'Meridian Bay Lisbon',     guest:'Tom Bradley',  nights:7,rev:'$945',status:'Cancelled'},
+      {id:'BK-4818',hotel:'Meridian Grand Dubai',    guest:'Yuki Tanaka',  nights:3,rev:'$480',status:'Confirmed'},
+      {id:'BK-4817',hotel:'Meridian Suites Warsaw',  guest:'Emma Wilson',  nights:5,rev:'$625',status:'Confirmed'},
+      {id:'BK-4816',hotel:'Meridian Coast Athens',   guest:'Hamid Karimi', nights:6,rev:'$720',status:'Cancelled'},
+      {id:'BK-4815',hotel:'Meridian Bay Lisbon',     guest:'Sofia Rossi',  nights:2,rev:'$270',status:'Confirmed'},
+      {id:'BK-4814',hotel:'Meridian Grand Dubai',    guest:'Lucas Weber',  nights:8,rev:'$1,240',status:'Confirmed'},
+      {id:'BK-4813',hotel:'Meridian Plaza Istanbul', guest:'Nina Park',    nights:3,rev:'$465',status:'Confirmed'},
+    ]
+  },
+  {
+    initials:'JK', name:'James Kowalski', email:'james@atlasresorts.com', pass:'atlas123',
+    color:'var(--accent2)', colorHex:'#0099ff', org:'Atlas Resort Group',
+    kpi:{rev:'$1.62M',revRaw:1620000, bk:'11,204',bkRaw:11204, cr:'17.1%',av:'$144',avRaw:144},
+    sources:{Direct:42,Booking:25,Expedia:22,Airbnb:11},
+    months:[108,125,138,152,141,168,180,172,192,198,210,215],
+    properties:[
+      {name:'Atlas Riviera Cannes',  city:'Cannes',  rev:'$521K',revRaw:521000,bk:3610,occ:'90%',pct:90,status:'Top',  rooms:140},
+      {name:'Atlas Alpine Verbier', city:'Verbier', rev:'$398K',revRaw:398000,bk:2760,occ:'78%',pct:68,status:'High', rooms:95},
+      {name:'Atlas City Vienna',    city:'Vienna',  rev:'$312K',revRaw:312000,bk:2160,occ:'66%',pct:54,status:'Mid',  rooms:125},
+      {name:'Atlas Beach Malaga',   city:'Malaga',  rev:'$246K',revRaw:246000,bk:1710,occ:'54%',pct:42,status:'Low',  rooms:110},
+    ],
+    bookings:[
+      {id:'AR-2241',hotel:'Atlas Riviera Cannes',  guest:'Isabelle Dupont',nights:5,rev:'$1,200',status:'Confirmed'},
+      {id:'AR-2240',hotel:'Atlas Alpine Verbier',  guest:'Klaus Richter',  nights:7,rev:'$1,540',status:'Confirmed'},
+      {id:'AR-2239',hotel:'Atlas City Vienna',     guest:'Marta Novak',    nights:3,rev:'$540',  status:'Cancelled'},
+      {id:'AR-2238',hotel:'Atlas Beach Malaga',    guest:'Carlos Ruiz',    nights:4,rev:'$680',  status:'Confirmed'},
+      {id:'AR-2237',hotel:'Atlas Riviera Cannes',  guest:'Yuki Morita',    nights:2,rev:'$480',  status:'Confirmed'},
+      {id:'AR-2236',hotel:'Atlas Alpine Verbier',  guest:'Anna Koval',     nights:6,rev:'$1,320',status:'Confirmed'},
+      {id:'AR-2235',hotel:'Atlas City Vienna',     guest:'Pierre Martin',  nights:4,rev:'$720',  status:'Cancelled'},
+    ]
+  },
+  {
+    initials:'LB', name:'Lena Brandt', email:'lena@crestviewcollection.com', pass:'crestview123',
+    color:'var(--accent4)', colorHex:'#ffd166', org:'Crestview Collection',
+    kpi:{rev:'$3.41M',revRaw:3410000, bk:'22,871',bkRaw:22871, cr:'12.8%',av:'$149',avRaw:149},
+    sources:{Direct:35,Booking:30,Expedia:22,Airbnb:13},
+    months:[222,248,275,298,262,315,342,328,368,382,395,415],
+    properties:[
+      {name:'Crestview Palace Rome',     city:'Rome',        rev:'$920K',revRaw:920000,bk:6180,occ:'94%',pct:94,status:'Top',  rooms:210},
+      {name:'Crestview Manor Edinburgh', city:'Edinburgh',   rev:'$740K',revRaw:740000,bk:4970,occ:'85%',pct:75,status:'High', rooms:175},
+      {name:'Crestview Spa Baden-Baden', city:'Baden-Baden', rev:'$610K',revRaw:610000,bk:4100,occ:'76%',pct:62,status:'Mid',  rooms:140},
+      {name:'Crestview Loft Berlin',     city:'Berlin',      rev:'$480K',revRaw:480000,bk:3220,occ:'68%',pct:49,status:'Mid',  rooms:160},
+      {name:'Crestview Bay Dubrovnik',   city:'Dubrovnik',   rev:'$390K',revRaw:390000,bk:2620,occ:'58%',pct:40,status:'Low',  rooms:115},
+    ],
+    bookings:[
+      {id:'CV-7742',hotel:'Crestview Palace Rome',     guest:'Marco Bianchi',  nights:4,rev:'$980', status:'Confirmed'},
+      {id:'CV-7741',hotel:'Crestview Manor Edinburgh', guest:'Fiona Campbell',  nights:6,rev:'$1,320',status:'Confirmed'},
+      {id:'CV-7740',hotel:'Crestview Spa Baden-Baden', guest:'Hans Mueller',    nights:5,rev:'$1,100',status:'Confirmed'},
+      {id:'CV-7739',hotel:'Crestview Palace Rome',     guest:'Giulia Ferrara',  nights:3,rev:'$735', status:'Cancelled'},
+      {id:'CV-7738',hotel:'Crestview Loft Berlin',     guest:'Erik Johansson',  nights:2,rev:'$440', status:'Confirmed'},
+      {id:'CV-7737',hotel:'Crestview Bay Dubrovnik',   guest:'Ana Horvat',      nights:7,rev:'$1,540',status:'Confirmed'},
+      {id:'CV-7736',hotel:'Crestview Manor Edinburgh', guest:'David MacLeod',   nights:4,rev:'$880', status:'Confirmed'},
+      {id:'CV-7735',hotel:'Crestview Spa Baden-Baden', guest:'Ingrid Berg',     nights:3,rev:'$660', status:'Cancelled'},
+    ]
+  }
+];
+
+// ── Date filter multipliers
+const DATE_MULT = {YTD:1, Q3:0.28, '30D':0.085, '7D':0.02, ALL:1.15};
+let currentUser = 0;
+let currentSource = 'All';
+let currentStatus = 'all';
+let currentDateFilter = 'YTD';
+
+// ══════════════════════════════
+// LOGIN
+// ══════════════════════════════
+function selectUser(idx) {
+  currentUser = idx;
+  document.querySelectorAll('.quick-user').forEach((el,i)=>el.classList.toggle('selected',i===idx));
+  document.getElementById('emailInput').value = USERS[idx].email;
+  document.getElementById('passInput').value  = USERS[idx].pass;
+}
+selectUser(0);
+
+function doLogin() {
+  const btn = document.getElementById('loginBtn');
+  btn.textContent='Signing in…';
+  setTimeout(()=>{
+    loadDashboard(currentUser);
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('dashboard').style.display='block';
+    showPage('overview', document.querySelector('.nav-link.active'));
+    btn.textContent='Sign in';
+  }, 700);
+}
+
+function doLogout() {
+  document.getElementById('dashboard').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  currentSource='All'; currentStatus='all'; currentDateFilter='YTD';
+  selectUser(0);
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter' && document.getElementById('loginScreen').style.display!=='none') doLogin();
+});
+
+// ══════════════════════════════
+// PAGE NAVIGATION
+// ══════════════════════════════
+function showPage(pageId, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+pageId).classList.add('active');
+  document.querySelectorAll('.nav-link,.sidebar-item').forEach(i=>i.classList.remove('active'));
+  if(el) el.classList.add('active');
+  if(pageId==='revenue') renderRevenuePage();
+  if(pageId==='bookings') renderBookingsPage();
+  if(pageId==='properties') renderPropertiesPage();
+}
+
+// ══════════════════════════════
+// LOAD DASHBOARD
+// ══════════════════════════════
+function loadDashboard(idx) {
+  const u = USERS[idx];
+  document.getElementById('navAvatar').textContent = u.initials;
+  document.getElementById('navAvatar').style.background = u.colorHex+'22';
+  document.getElementById('navAvatar').style.color = u.color;
+  document.getElementById('navName').textContent = u.name;
+  updateKPIs(u, currentDateFilter);
+  renderPropTable(u);
+  buildHeatmap();
+  renderLineChart(u, currentDateFilter);
+}
+
+// ══════════════════════════════
+// KPI UPDATER (with animation)
+// ══════════════════════════════
+function updateKPIs(u, dateKey) {
+  const m = DATE_MULT[dateKey] || 1;
+  const rev = u.kpi.revRaw * m;
+  const bk  = Math.round(u.kpi.bkRaw * m);
+  animateValue('kRevenue', formatRev(rev));
+  animateValue('kBookings', bk.toLocaleString());
+  animateValue('kCancel', u.kpi.cr);
+  animateValue('kAvg', u.kpi.av);
+  const subtitle = dateKey==='YTD'?'Jan 2024 — Dec 2024':
+    dateKey==='Q3'?'Jul 2024 — Sep 2024':
+    dateKey==='30D'?'Last 30 days':
+    dateKey==='7D'?'Last 7 days':'All time';
+  document.getElementById('overviewSubtitle').textContent = subtitle+' · '+u.org;
+}
+
+function formatRev(n) {
+  if(n>=1000000) return '$'+(n/1000000).toFixed(2)+'M';
+  if(n>=1000) return '$'+(n/1000).toFixed(0)+'K';
+  return '$'+n;
+}
+
+function animateValue(id, newVal) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.style.opacity='0';
+  el.style.transform='translateY(6px)';
+  setTimeout(()=>{
+    el.textContent = newVal;
+    el.style.transition='all .35s ease';
+    el.style.opacity='1';
+    el.style.transform='translateY(0)';
+  }, 80);
+}
+
+// ══════════════════════════════
+// DATE FILTER
+// ══════════════════════════════
+// Month slice per date filter
+const DATE_SLICES = {'YTD':[0,11],'30D':[10,11],'7D':[11,11],'Q3':[6,8],'ALL':[0,11]};
+
+function applyDateFilter(key, el) {
+  currentDateFilter = key;
+  document.querySelectorAll('.date-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  const u = USERS[currentUser];
+  updateKPIs(u, key);
+  renderLineChart(u, key);
+  showToast('Filter: ' + key);
+}
+
+// ══════════════════════════════
+// DONUT CLICK FILTER
+// ══════════════════════════════
+const SOURCE_LABELS = {Direct:'Direct',Booking:'Booking.com','Booking.com':'Booking.com',Expedia:'Expedia',Airbnb:'Airbnb'};
+const SOURCE_PCT = {Direct:'38%',Booking:'28%','Booking.com':'28%',Expedia:'20%',Airbnb:'14%'};
+
+function filterBySource(src) {
+  document.getElementById('donutCenter').textContent = SOURCE_PCT[src]||'38%';
+  document.getElementById('donutLabel').textContent  = src;
+  showToast('Source filter: '+src);
+  showPage('revenue', null);
+  setSourceFilter(src, null);
+}
+
+// ══════════════════════════════
+// LINE CHART
+// ══════════════════════════════
+function renderLineChart(u, dateKey) {
+  dateKey = dateKey || currentDateFilter || 'YTD';
+  const slice = DATE_SLICES[dateKey] || [0,11];
+  const allMonths = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const pts = u.months.slice(slice[0], slice[1]+1);
+  const labels = allMonths.slice(slice[0], slice[1]+1);
+  const n = pts.length;
+  const max = Math.max(...pts) || 1;
+
+  // Evenly space points across the SVG width (40 to 546)
+  const xs = pts.map((_, i) => n === 1 ? 293 : Math.round(40 + i * (506 / (n-1))));
+  const ys = pts.map(v => 170 - (v/max)*140);
+
+  const polyPts = xs.map((x,i)=>x+','+ys[i]).join(' ');
+  const areaPts = polyPts + ' ' + xs[xs.length-1] + ',170 ' + xs[0] + ',170';
+
+  document.getElementById('linePath').setAttribute('points', polyPts);
+  document.getElementById('areaPath').setAttribute('points', areaPts);
+
+  // Rebuild x-axis labels
+  const svg = document.getElementById('lineChart');
+  // Remove old axis texts (keep grid lines)
+  svg.querySelectorAll('.x-axis-label').forEach(el => el.remove());
+  xs.forEach((x, i) => {
+    const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x', x); t.setAttribute('y', '188');
+    t.setAttribute('text-anchor','middle');
+    t.setAttribute('class','axis-label x-axis-label');
+    t.textContent = labels[i];
+    svg.appendChild(t);
+  });
+
+  const g = document.getElementById('linePoints');
+  g.innerHTML='';
+  xs.forEach((x,i)=>{
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',x); c.setAttribute('cy',ys[i]);
+    c.setAttribute('r','4'); c.setAttribute('fill','var(--accent)');
+    c.setAttribute('opacity','0');
+    c.style.cursor='pointer';
+    c.style.transition='opacity .15s';
+    c.addEventListener('mouseenter',(e)=>{
+      c.setAttribute('opacity','1'); c.setAttribute('r','6');
+      showTooltip(e, labels[i]+': $'+pts[i]+'K');
+    });
+    c.addEventListener('mouseleave',()=>{
+      c.setAttribute('opacity','0'); c.setAttribute('r','4');
+      hideTooltip();
+    });
+    g.appendChild(c);
+    const hit = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    hit.setAttribute('cx',x); hit.setAttribute('cy',ys[i]);
+    hit.setAttribute('r','12'); hit.setAttribute('fill','transparent');
+    hit.style.cursor='pointer';
+    hit.addEventListener('mouseenter',(e)=>{
+      c.setAttribute('opacity','1'); c.setAttribute('r','6');
+      showTooltip(e, labels[i]+': $'+pts[i]+'K');
+    });
+    hit.addEventListener('mouseleave',()=>{
+      c.setAttribute('opacity','0'); c.setAttribute('r','4');
+      hideTooltip();
+    });
+    g.appendChild(hit);
+  });
+}
+
+// ══════════════════════════════
+// PROPERTY TABLE
+// ══════════════════════════════
+function renderPropTable(u) {
+  const tbody = document.getElementById('propTable');
+  tbody.innerHTML='';
+  u.properties.forEach(p=>{
+    const statusClass = {Top:'status-top',High:'status-high',Mid:'status-mid',Low:'status-low'}[p.status]||'status-low';
+    tbody.innerHTML+=`<tr onclick="openDrill('${p.name}')">
+      <td>${p.name}</td>
+      <td>${p.rev}</td>
+      <td><div class="bar-inline"><div class="bar-track"><div class="bar-fill" style="width:${p.pct}%"></div></div><span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text2);min-width:28px">${p.pct}%</span></div></td>
+      <td><span class="status-pill ${statusClass}">${p.status}</span></td>
+    </tr>`;
+  });
+}
+
+// ══════════════════════════════
+// DRILL DOWN PANEL
+// ══════════════════════════════
+function openDrill(propName) {
+  const u = USERS[currentUser];
+  const p = u.properties.find(x=>x.name===propName);
+  if(!p) return;
+  document.getElementById('drillTitle').textContent = p.name;
+  document.getElementById('drillSubtitle').textContent = p.city+' · Full year breakdown';
+  document.getElementById('drillRev').textContent = p.rev;
+  document.getElementById('drillBk').textContent  = p.bk.toLocaleString();
+  document.getElementById('drillAvg').textContent = '$'+(p.revRaw/p.bk).toFixed(0);
+  document.getElementById('drillCr').textContent  = (Math.random()*8+10).toFixed(1)+'%';
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const shareOfTotal = p.revRaw / u.kpi.revRaw;
+  const monthVals = u.months.map(v=>Math.round(v*shareOfTotal*1000));
+  const maxV = Math.max(...monthVals);
+  const bars = document.getElementById('drillMonthBars');
+  bars.innerHTML='';
+  months.forEach((m,i)=>{
+    bars.innerHTML+=`<div class="drill-month-bar">
+      <div class="drill-month-label">${m}</div>
+      <div class="drill-bar-track"><div class="drill-bar-fill" style="width:${(monthVals[i]/maxV)*100}%"></div></div>
+      <div class="drill-bar-val">$${(monthVals[i]/1000).toFixed(0)}K</div>
+    </div>`;
+  });
+  document.getElementById('drillPanel').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+}
+
+function closeDrill() {
+  document.getElementById('drillPanel').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ══════════════════════════════
+// REVENUE PAGE
+// ══════════════════════════════
+function renderRevenuePage() {
+  const u = USERS[currentUser];
+  document.getElementById('revSubtitle').textContent = u.org;
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const colors=['var(--accent)','var(--accent2)','var(--accent4)','var(--accent3)'];
+  const sourceKeys = Object.keys(u.sources);
+  const sbars = document.getElementById('sourceBars');
+  sbars.innerHTML='';
+  sourceKeys.forEach((s,i)=>{
+    const pct = u.sources[s];
+    sbars.innerHTML+=`<div class="source-row">
+      <div class="source-name">${s==='Booking'?'Booking.com':s}</div>
+      <div class="source-track" onclick="setSourceFilter('${s==='Booking'?'Booking.com':s}',null)">
+        <div class="source-fill" style="width:${pct}%;background:${colors[i]}"></div>
+      </div>
+      <div class="source-val">${pct}% · $${(u.kpi.revRaw*pct/100/1000).toFixed(0)}K</div>
+    </div>`;
+  });
+  renderRevBarChart(u, currentSource);
+  updateRevKPIs(u, currentSource);
+}
+
+function updateRevKPIs(u, src) {
+  const mult = src==='All'?1: u.sources[src==='Booking.com'?'Booking':src]/100;
+  animateValue('rRevenue', formatRev(u.kpi.revRaw*mult));
+  animateValue('rBookings', Math.round(u.kpi.bkRaw*mult).toLocaleString());
+  animateValue('rAvg', u.kpi.av);
+}
+
+function setSourceFilter(src, el) {
+  currentSource = src;
+  if(el){
+    document.querySelectorAll('#sourceFilterBar .filter-chip').forEach(c=>c.classList.remove('active'));
+    el.classList.add('active');
+  }
+  const u = USERS[currentUser];
+  renderRevBarChart(u, src);
+  updateRevKPIs(u, src);
+  document.getElementById('revMonthSubtitle').textContent = src==='All'?'All sources':src+' only';
+  showToast('Source: '+src);
+}
+
+// Each source has a distinct monthly pattern so bars look different when filtered
+const SOURCE_PROFILES = {
+  'Direct':      [0.65,0.70,0.80,0.90,0.85,1.00,0.95,0.98,1.00,0.90,0.80,0.75],
+  'Booking.com': [0.90,0.88,0.92,0.95,0.93,0.98,1.00,1.00,0.96,0.85,0.78,0.82],
+  'Expedia':     [0.80,0.75,0.85,0.88,0.90,0.95,1.00,0.98,0.92,0.88,0.82,0.78],
+  'Airbnb':      [0.70,0.68,0.75,0.85,0.92,1.00,1.00,0.98,0.88,0.80,0.72,0.68],
+  'All':         null
+};
+
+function renderRevBarChart(u, src) {
+  const svg = document.getElementById('revBarChart');
+  const srcKey = src === 'Booking.com' ? 'Booking.com' : src;
+  const profile = SOURCE_PROFILES[srcKey];
+  const pct = src === 'All' ? 1 : (u.sources[src === 'Booking.com' ? 'Booking' : src] || 0) / 100;
+
+  // Apply source-specific monthly shape so bars actually differ
+  const vals = u.months.map((v, i) =>
+    profile ? v * pct * profile[i] : v
+  );
+  const max = Math.max(...vals) || 1;
+  const months = ['J','F','M','A','M','J','J','A','S','O','N','D'];
+  const w = 38, gap = 8, startX = 20;
+  let html = '';
+  vals.forEach((v, i) => {
+    const h = Math.max(2, (v / max) * 140);
+    const x = startX + i * (w + gap);
+    const y = 155 - h;
+    const color = src === 'All' ? 'url(#barGrad)' : 'var(--accent)';
+    html += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${color}" opacity="0.85"
+      style="cursor:pointer;transition:height .4s ease,y .4s ease"
+      onmouseenter="showTooltip(event,'${months[i]}: $${v.toFixed(0)}K')"
+      onmouseleave="hideTooltip()"/>`;
+    html += `<text x="${x+w/2}" y="172" text-anchor="middle" class="axis-label">${months[i]}</text>`;
+  });
+  svg.innerHTML = `<defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="var(--accent2)"/>
+    <stop offset="100%" stop-color="var(--accent)"/>
+  </linearGradient></defs>` + html;
+}
+
+// ══════════════════════════════
+// BOOKINGS PAGE
+// ══════════════════════════════
+function renderBookingsPage() {
+  const u = USERS[currentUser];
+  document.getElementById('bookSubtitle').textContent = u.org+' · '+u.bookings.length+' recent bookings';
+  filterBookings();
+}
+
+function filterBookings() {
+  const u = USERS[currentUser];
+  const q = (document.getElementById('bookingSearch').value||'').toLowerCase();
+  const filtered = u.bookings.filter(b=>{
+    const matchStatus = currentStatus==='all'||b.status===currentStatus;
+    const matchSearch = !q||b.hotel.toLowerCase().includes(q)||b.guest.toLowerCase().includes(q)||b.id.toLowerCase().includes(q);
+    return matchStatus && matchSearch;
+  });
+  const grid = document.getElementById('bookingsGrid');
+  grid.innerHTML='';
+  filtered.forEach(b=>{
+    const sc = {Confirmed:'b-confirmed',Cancelled:'b-cancelled','No-show':'b-noshow'}[b.status]||'b-confirmed';
+    grid.innerHTML+=`<div class="booking-card" onclick="showToast('Booking ${b.id} selected')">
+      <div class="booking-card-top">
+        <div class="booking-id">${b.id}</div>
+        <div class="booking-status ${sc}">${b.status}</div>
+      </div>
+      <div class="booking-hotel">${b.hotel}</div>
+      <div class="booking-meta">Guest: ${b.guest}</div>
+      <div class="booking-footer">
+        <div class="booking-rev">${b.rev}</div>
+        <div class="booking-nights">${b.nights} nights</div>
+      </div>
+    </div>`;
+  });
+  if(!filtered.length) grid.innerHTML='<div style="color:var(--text2);font-family:\'DM Mono\',monospace;font-size:13px;padding:20px">No bookings match your search.</div>';
+}
+
+function setStatusFilter(status, el) {
+  currentStatus = status;
+  ['statusAll','statusConf','statusCanc'].forEach(id=>{
+    document.getElementById(id).classList.remove('active');
+  });
+  if(el) el.classList.add('active');
+  filterBookings();
+}
+
+// ══════════════════════════════
+// PROPERTIES PAGE
+// ══════════════════════════════
+function renderPropertiesPage() {
+  const u = USERS[currentUser];
+  document.getElementById('propPageSubtitle').textContent = u.org;
+  document.getElementById('pCount').textContent = u.properties.length;
+  document.getElementById('pTop').textContent = u.properties[0].name.split(' ').slice(-1)[0];
+  document.getElementById('pRooms').textContent = u.properties.reduce((a,p)=>a+p.rooms,0);
+  const tbody = document.getElementById('propDetailTable');
+  const trends=['↑ 14%','↑ 9%','↑ 4%','↓ 2%','↓ 5%'];
+  const trendColors=['var(--accent)','var(--accent)','var(--accent)','var(--accent3)','var(--accent3)'];
+  tbody.innerHTML='';
+  u.properties.forEach((p,i)=>{
+    const sc = {Top:'status-top',High:'status-high',Mid:'status-mid',Low:'status-low'}[p.status];
+    tbody.innerHTML+=`<tr onclick="openDrill('${p.name}')">
+      <td>${p.name}</td>
+      <td style="color:var(--text2)">${p.city}</td>
+      <td>${p.rev}</td>
+      <td>${p.bk.toLocaleString()}</td>
+      <td><span class="status-pill ${sc}">${p.occ}</span></td>
+      <td style="color:${trendColors[i]};font-family:'DM Mono',monospace;font-size:12px">${trends[i]}</td>
+    </tr>`;
+  });
+}
+
+// ══════════════════════════════
+// HEATMAP
+// ══════════════════════════════
+function buildHeatmap() {
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const data=[[30,35,42,55,80,95,75],[28,32,38,50,72,88,68],[45,50,58,70,88,100,85],[60,65,72,82,92,98,88],[55,60,68,78,90,96,84],[70,75,80,90,95,99,92],[65,70,76,85,93,97,88],[72,78,83,91,96,100,94],[58,63,70,80,89,95,82],[50,55,62,74,86,92,78],[42,47,54,66,82,90,74],[35,40,48,60,78,88,70]];
+  const hm=document.getElementById('heatmap');
+  hm.innerHTML='';
+  days.forEach(day=>{
+    const lbl=document.createElement('div');
+    lbl.className='hm-label'; lbl.textContent=day; hm.appendChild(lbl);
+    data.forEach((md,mi)=>{
+      const val=md[days.indexOf(day)];
+      const cell=document.createElement('div');
+      cell.className='hm-cell';
+      cell.style.background=`rgba(0,229,160,${(val/100)*0.85+0.05})`;
+      const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      cell.addEventListener('mouseenter',e=>showTooltip(e,day+' · '+months[mi]+': '+val+' bookings'));
+      cell.addEventListener('mouseleave',hideTooltip);
+      hm.appendChild(cell);
+    });
+  });
+}
+
+// ══════════════════════════════
+// TOOLTIP
+// ══════════════════════════════
+function showTooltip(e, text) {
+  const t=document.getElementById('tooltip');
+  t.textContent=text; t.classList.add('show');
+  t.style.left=(e.clientX+12)+'px';
+  t.style.top=(e.clientY-36)+'px';
+}
+function hideTooltip(){ document.getElementById('tooltip').classList.remove('show'); }
+document.addEventListener('mousemove',e=>{
+  const t=document.getElementById('tooltip');
+  if(t.classList.contains('show')){t.style.left=(e.clientX+12)+'px';t.style.top=(e.clientY-36)+'px';}
+});
+
+// ══════════════════════════════
+// TOAST
+// ══════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2000);
+}
+</script>
+</body>
+</html>
